@@ -84,6 +84,8 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @keyframes pulse{50%{transform:scale(1.35)}}
 .msg{min-height:56px;margin:0;text-align:center;font-weight:700;font-size:clamp(17px,2.6vw,21px);display:grid;place-items:center;padding:0 8px;text-wrap:balance}
 .msg.ng{color:var(--red)}
+.twohint{display:none;margin:-6px 0 0;text-align:center;font-size:13px;color:var(--soft)}
+@media(pointer:coarse) and (max-width:700px){.twohint{display:block}}
 .bwrap{display:flex;gap:8px;justify-content:center;align-items:flex-start}
 .sen .board{width:min(calc(100% - 52px),calc(100vh - 290px));margin:0}
 .strip{position:relative;flex:none;width:44px;display:flex;flex-direction:column;gap:2px;padding:4px;background:var(--paper);border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.12);max-height:min(calc(100vw - 80px),calc(100vh - 290px));overflow-y:auto}
@@ -124,6 +126,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="strip" id="strip" hidden aria-label="かく ことば"></div>
   </div>
   <p class="msg" id="msg" aria-live="polite"></p>
+  <p class="twohint">2ほんの ゆびで うえ・したに うごかせるよ</p>
   <div class="ctrl">
     <button id="prev" aria-label="まえのもじ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12"/></svg>ひとつ けす</button>
@@ -360,7 +363,7 @@ function reset() { if (S.kind === 's') startItem(S.item); else load(S.ch, true);
 let cur = null;
 function pt(e) { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; }
 pad.addEventListener('pointerdown', e => {
-  if (!$('cele').hidden) return;
+  if (!e.isPrimary || cur || !$('cele').hidden) return;
   if (S.mode === 'see') { setMode('trace'); }
   if (S.next >= strokes.length) return;
   e.preventDefault();
@@ -383,6 +386,9 @@ const end = e => { if (cur && e.pointerId === cur.id) { const c = cur; cur = nul
 pad.addEventListener('pointerup', end);
 pad.addEventListener('pointercancel', end);
 
+/* マスの上では 1 本指は書く用。2 本指でページをスクロールする */
+function twoFinger(el,onStart){let y=null;const mid=e=>(e.touches[0].clientY+e.touches[1].clientY)/2;el.addEventListener("touchstart",e=>{if(e.touches.length===2){y=mid(e);if(onStart)onStart()}},{passive:true});el.addEventListener("touchmove",e=>{if(y===null||e.touches.length<2)return;const n=mid(e);window.scrollBy(0,y-n);y=n;e.preventDefault()},{passive:false});const end=e=>{if(e.touches.length<2)y=null};el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
+twoFinger($('board'), () => { if (cur) { cur.el.remove(); cur = null; } });
 function judge(c) {
   const i = S.next, u = c.pts, ul = plen(u), tl = TL[i];
   if (ul < 1.2 && tl > 5) { c.el.remove(); return; }
