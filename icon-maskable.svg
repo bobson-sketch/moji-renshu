@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#ffd23f"/>
+<rect x="126" y="126" width="260" height="260" rx="30" fill="#ffffff"/>
+<path d="M256 140V372M140 256H372" stroke="#9cc2e8" stroke-width="4" stroke-dasharray="10 9"/>
+<text x="256" y="326" text-anchor="middle" font-family="Hiragino Maru Gothic ProN, sans-serif" font-weight="700" font-size="180" fill="#1d2545">あ</text>
+<circle cx="352" cy="352" r="40" fill="none" stroke="#e2362a" stroke-width="10"/>
+</svg>
