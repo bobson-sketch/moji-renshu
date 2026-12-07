@@ -1,6 +1,6 @@
 # もじの れんしゅう
 
-年長〜小学 1 年生向けの、ひらがな・カタカナの書き方の練習（みる・なぞる・かく）。GitHub Pages で配信する単一ページの Web アプリ。
+年長〜小学 1 年生向けの、ひらがな・カタカナ・アルファベット大文字の書き方の練習（みる・なぞる・かく）。GitHub Pages で配信する単一ページの Web アプリ。
 
 - 公開先: https://bobson-sketch.github.io/moji-renshu/
 - 記録は端末のブラウザ（localStorage、キーは `kanaRen.*`）に保存する

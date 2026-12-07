@@ -41,14 +41,16 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .snd{min-height:44px;min-width:44px;border-radius:999px;background:var(--paper);display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 .snd svg{width:24px;height:24px}
 .snd[aria-pressed=false] .on{display:none}.snd[aria-pressed=true] .off{display:none}
-@media(max-width:440px){#kinds button{padding:0 11px;font-size:16px}}
+.topr{display:flex;gap:10px;align-items:center}
+@media(max-width:600px){.topr{display:contents}#kinds{order:3;width:100%}#kinds button{flex:1 1 auto;padding:0 4px;font-size:clamp(14px,4.2vw,18px)}}
 </style>
 <header class="top">
   <h1>もじの れんしゅう</h1>
-  <div style="display:flex;gap:10px;align-items:center">
+  <div class="topr">
     <div class="seg" id="kinds">
       <button data-k="h" aria-pressed="true">ひらがな</button>
       <button data-k="k" aria-pressed="false">カタカナ</button>
+      <button data-k="a" aria-pressed="false" aria-label="アルファベット">ABC</button>
       <button data-k="s" aria-pressed="false">ぶんしょう</button>
     </div>
     <button class="snd" id="snd" aria-pressed="true" aria-label="おと">
@@ -70,10 +72,18 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .say .dots i.on{background:var(--red);border-color:var(--red)}
 .modes{margin-left:auto}
 .modes button{padding:0 16px}
-@media(max-width:440px){.modes button{padding:0 11px;font-size:17px}.head{gap:8px}}
+@media(max-width:440px){.modes button{padding:0 9px;font-size:17px}.head{gap:8px}}
 .board{position:relative;width:min(100%,calc(100vh - 290px));min-width:260px;aspect-ratio:1;margin:0 auto;background:var(--paper);border-radius:22px;box-shadow:0 5px 0 rgba(0,0,0,.14);overflow:hidden}
 #pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;touch-action:pinch-zoom;display:block;user-select:none;-webkit-user-select:none}
 .rule{stroke:var(--rule);stroke-width:.5;stroke-dasharray:2 2;fill:none}
+.rule4{display:none;stroke:var(--rule);stroke-width:.5;fill:none}.rule4 .base{stroke:var(--red);stroke-opacity:.6;stroke-width:.8}
+.abc .rule{display:none}.abc .rule4{display:block}
+.abc .board{width:min(100%,calc(100vh - 358px))}
+.word{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:4px 16px;border-radius:16px;background:var(--paper);box-shadow:0 3px 0 rgba(0,0,0,.12);font-weight:700;font-size:24px;line-height:1.1;letter-spacing:.04em}
+.word[hidden]{display:none}
+.word i{font:normal 34px/1 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+.word em{font-style:normal;color:var(--red)}
+.word small{font-size:15px;font-weight:500;color:var(--soft);letter-spacing:0}
 .gd{stroke:var(--guide);stroke-width:9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .an{fill:none;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}
 .nx{fill:none;stroke:var(--red);stroke-opacity:.22;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
@@ -111,11 +121,13 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       <button data-m="free" aria-pressed="false">かく</button>
     </div>
   </div>
+  <button class="word" id="word" hidden></button>
   <div class="bwrap">
   <div class="board" id="board">
     <svg id="pad" viewBox="0 0 100 100" aria-label="かくところ">
       <rect x="0" y="0" width="100" height="100" fill="none"/>
       <path class="rule" d="M50 3V97M3 50H97"/>
+      <g class="rule4"><path d="M3 10H97M3 38H97M3 94H97"/><path class="base" d="M3 66H97"/></g>
       <g id="gGuide"></g><g id="gNext"></g><g id="gInk"></g><g id="gAnim"></g><g id="gNum"></g>
     </svg>
     <div class="cele" id="cele" hidden>
@@ -169,6 +181,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 4px 0;font-size:14px;color:var(--soft)}
 .legend i{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin-right:5px}
 .sep{grid-column:1/-1;margin:12px 4px 2px;font-weight:700;font-size:16px;color:var(--soft)}
+.abc .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(min-width:560px) and (max-width:899px){.abc .grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(min-width:900px) and (max-width:1150px){.abc .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .grid[hidden],.items[hidden]{display:none}
 .items{display:flex;flex-wrap:wrap;gap:8px}
 .items h3{flex-basis:100%;margin:8px 4px 0;font-size:16px;color:var(--soft)}
@@ -187,7 +202,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="legend"><span><i style="border:2.5px solid var(--blue)"></i>なぞれた</span><span><i style="background:var(--red)"></i>ひとりで かけた</span></div>
 </section>
 </main>
-<p class="note">保護者の方へ：書き順は小学校で習う一般的な順番に合わせています。指やタッチペンでマスに書くと、1画ずつ「書き順・向き・位置」をみて、まちがえると正しい画をアニメで教えます。「ぶんしょう」では、ことばや短い文を1文字ずつ書きます。小さい「っ・ゃ・ゅ・ょ」と「。、」は、学校のたて書きのノートと同じく、マスの右上に小さく書きます。記録はこの端末のブラウザにだけ残ります。</p>
+<p class="note">保護者の方へ：書き順は小学校で習う一般的な順番に合わせています。指やタッチペンでマスに書くと、1画ずつ「書き順・向き・位置」をみて、まちがえると正しい画をアニメで教えます。「ABC」はアルファベットの大文字です。英語のノートと同じ4本線の、いちばん上から赤い線までに書きます。番号は書き順の一例で、ちがう順番や向きで書いても、つづけて書いても、形と位置が合っていれば丸にします。「ぶんしょう」では、ことばや短い文を1文字ずつ書きます。小さい「っ・ゃ・ゅ・ょ」と「。、」は、学校のたて書きのノートと同じく、マスの右上に小さく書きます。記録はこの端末のブラウザにだけ残ります。</p>
 
 <script>
 {
@@ -201,6 +216,12 @@ for (const c of SMALL) { const b = D[String.fromCharCode(c.charCodeAt(0) + 1)]; 
 D['ー'] = [[50.0, 14.0, 50.0, 86.0]];
 D['、'] = [[62.0, 14.0, 68.0, 21.0, 76.0, 30.0]];
 D['。'] = [Array.from({ length: 17 }, (_, k) => { const t = -Math.PI / 2 - k * Math.PI / 8; return [+(72 + 9 * Math.cos(t)).toFixed(1), +(26 + 9 * Math.sin(t)).toFixed(1)]; }).flat()];
+// アルファベットの大文字。4 本線（y=10/38/66/94）の 1 本目から 3 本目まで。番号は書き順の一例
+Object.assign(D, {"A":[[50,10,29,66],[50,10,71,66],[37,47,63,47]],"B":[[33,10,33,66],[33,10,48,10,48.0,10.0,51.3,10.3,54.5,11.3,57.4,12.9,59.7,15.1,61.5,17.6,62.6,20.5,63.0,23.5,62.6,26.5,61.5,29.4,59.7,31.9,57.4,34.1,54.5,35.7,51.3,36.7,48.0,37.0,33,37,50,37,50.0,37.0,53.8,37.4,57.4,38.4,60.6,40.2,63.3,42.5,65.3,45.2,66.6,48.3,67.0,51.5,66.6,54.7,65.3,57.8,63.3,60.5,60.6,62.8,57.4,64.6,53.8,65.6,50.0,66.0,33,66]],"C":[[69.8,19.3,66.8,16.0,63.4,13.3,59.6,11.4,55.6,10.3,51.5,10.0,47.4,10.5,43.4,11.9,39.7,14.0,36.3,16.8,33.5,20.2,31.1,24.2,29.4,28.6,28.4,33.2,28.0,38.0,28.4,42.8,29.4,47.4,31.1,51.8,33.5,55.8,36.3,59.2,39.7,62.0,43.4,64.1,47.4,65.5,51.5,66.0,55.6,65.7,59.6,64.6,63.4,62.7,66.8,60.0,69.8,56.7]],"D":[[31,10,31,66],[31,10,43,10,43.0,10.0,47.2,10.3,51.3,11.4,55.3,13.1,58.9,15.3,62.1,18.2,64.8,21.5,67.1,25.3,68.7,29.3,69.7,33.6,70.0,38.0,69.7,42.4,68.7,46.7,67.1,50.7,64.8,54.5,62.1,57.8,58.9,60.7,55.3,62.9,51.3,64.6,47.2,65.7,43.0,66.0,31,66]],"E":[[34,10,34,66],[34,10,67,10],[34,37,62,37],[34,66,68,66]],"F":[[35,10,35,66],[35,10,68,10],[35,37,62,37]],"G":[[68.6,19.3,65.3,15.8,61.5,13.1,57.3,11.2,52.9,10.2,48.4,10.1,44.0,10.8,39.7,12.5,35.8,15.0,32.3,18.2,29.4,22.1,27.2,26.5,25.7,31.2,25.1,36.2,25.2,41.3,26.1,46.2,27.8,50.9,30.2,55.1,33.3,58.8,36.9,61.8,40.9,64.1,45.2,65.5,49.7,66.0,54.2,65.6,58.6,64.3,62.6,62.2,66.3,59.2,69.4,55.6,71.9,51.4,73.7,46.8,74.8,41.9],[54,42,75,42]],"H":[[30,10,30,66],[70,10,70,66],[30,37,70,37]],"I":[[50,10,50,66]],"J":[[61,10,61,50,61.0,50.0,60.7,53.3,59.8,56.4,58.4,59.3,56.5,61.7,54.2,63.7,51.6,65.1,48.8,65.9,46.0,66.0,43.1,65.4,40.5,64.1,38.1,62.3,36.1,60.0,34.5,57.2,33.5,54.1]],"K":[[33,10,33,66],[67,10,33,43],[43,33.5,69,66]],"L":[[36,10,36,66,68,66]],"M":[[26,10,26,66],[26,10,50,54],[74,10,50,54],[74,10,74,66]],"N":[[30,10,30,66],[30,10,70,66],[70,10,70,66]],"O":[[50.0,10.0,45.3,10.4,40.8,11.7,36.5,13.8,32.6,16.6,29.3,20.0,26.6,24.0,24.6,28.4,23.4,33.1,23.0,38.0,23.4,42.9,24.6,47.6,26.6,52.0,29.3,56.0,32.6,59.4,36.5,62.2,40.8,64.3,45.3,65.6,50.0,66.0,54.7,65.6,59.2,64.3,63.5,62.2,67.4,59.4,70.7,56.0,73.4,52.0,75.4,47.6,76.6,42.9,77.0,38.0,76.6,33.1,75.4,28.4,73.4,24.0,70.7,20.0,67.4,16.6,63.5,13.8,59.2,11.7,54.7,10.4,50.0,10.0]],"P":[[34,10,34,66],[34,10,50,10,50.0,10.0,53.8,10.4,57.4,11.5,60.6,13.3,63.3,15.6,65.3,18.5,66.6,21.7,67.0,25.0,66.6,28.3,65.3,31.5,63.3,34.4,60.6,36.7,57.4,38.5,53.8,39.6,50.0,40.0,34,40]],"Q":[[50.0,10.0,45.3,10.4,40.8,11.7,36.5,13.8,32.6,16.6,29.3,20.0,26.6,24.0,24.6,28.4,23.4,33.1,23.0,38.0,23.4,42.9,24.6,47.6,26.6,52.0,29.3,56.0,32.6,59.4,36.5,62.2,40.8,64.3,45.3,65.6,50.0,66.0,54.7,65.6,59.2,64.3,63.5,62.2,67.4,59.4,70.7,56.0,73.4,52.0,75.4,47.6,76.6,42.9,77.0,38.0,76.6,33.1,75.4,28.4,73.4,24.0,70.7,20.0,67.4,16.6,63.5,13.8,59.2,11.7,54.7,10.4,50.0,10.0],[56,50,74,69]],"R":[[33,10,33,66],[33,10,49,10,49.0,10.0,52.8,10.4,56.4,11.5,59.6,13.3,62.3,15.6,64.3,18.5,65.6,21.7,66.0,25.0,65.6,28.3,64.3,31.5,62.3,34.4,59.6,36.7,56.4,38.5,52.8,39.6,49.0,40.0,33,40],[48,40,69,66]],"S":[[64.7,16.0,62.0,13.6,58.7,11.7,54.9,10.5,50.9,10.0,46.8,10.2,42.9,11.1,39.3,12.7,36.3,14.9,34.0,17.5,32.6,20.5,32.0,23.7,32.4,26.8,33.6,29.9,35.8,32.6,38.6,34.9,42.1,36.6,45.9,37.6,50.0,38.0,50.0,38.0,54.5,38.4,58.8,39.4,62.6,41.1,65.8,43.4,68.2,46.1,69.6,49.2,70.0,52.3,69.4,55.5,67.7,58.5,65.2,61.1,61.9,63.3,57.9,64.9,53.6,65.8,49.0,66.0,44.5,65.5,40.3,64.3,36.6,62.4,33.6,60.0]],"T":[[50,10,50,66],[28,10,72,10]],"U":[[30,10,30,45,30.0,45.0,30.3,48.6,31.2,52.2,32.7,55.5,34.7,58.5,37.1,61.1,40.0,63.2,43.2,64.7,46.5,65.7,50.0,66.0,53.5,65.7,56.8,64.7,60.0,63.2,62.9,61.1,65.3,58.5,67.3,55.5,68.8,52.2,69.7,48.6,70.0,45.0,70,10]],"V":[[29,10,50,66,71,10]],"W":[[20,10,35,66,50,18,65,66,80,10]],"X":[[31,10,69,66],[69,10,31,66]],"Y":[[29,10,50,38],[71,10,50,38],[50,38,50,66]],"Z":[[31,10,69,10,30,66,70,66]]});
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const AW = { A: ['🍎', 'APPLE', 'りんご'], B: ['🐻', 'BEAR', 'くま'], C: ['🐱', 'CAT', 'ねこ'], D: ['🐶', 'DOG', 'いぬ'], E: ['🥚', 'EGG', 'たまご'], F: ['🐟', 'FISH', 'さかな'], G: ['🍇', 'GRAPES', 'ぶどう'], H: ['👒', 'HAT', 'ぼうし'], I: ['🍨', 'ICE CREAM', 'アイスクリーム'], J: ['🧃', 'JUICE', 'ジュース'], K: ['🔑', 'KEY', 'かぎ'], L: ['🦁', 'LION', 'ライオン'], M: ['🌙', 'MOON', 'つき'], N: ['👃', 'NOSE', 'はな'], O: ['🍊', 'ORANGE', 'オレンジ'], P: ['🐼', 'PANDA', 'パンダ'], Q: ['👸', 'QUEEN', 'じょおうさま'], R: ['🐰', 'RABBIT', 'うさぎ'], S: ['⭐', 'STAR', 'ほし'], T: ['🐯', 'TIGER', 'とら'], U: ['☔', 'UMBRELLA', 'かさ'], V: ['🎻', 'VIOLIN', 'バイオリン'], W: ['⌚', 'WATCH', 'うでどけい'], X: ['🦊', 'FOX', 'きつね'], Y: ['⛵', 'YACHT', 'ヨット'], Z: ['🦓', 'ZEBRA', 'しまうま'] };
+// 書きはじめが重なる画の番号の置き場所
+const LAB = { A: { 0: [42, 6], 1: [58, 6] }, M: { 0: [19, 13], 1: [30, 4.6], 2: [70, 4.6], 3: [81, 13] }, N: { 0: [23, 13], 1: [34, 4.6] } };
 const WORDS = ['いぬ', 'ねこ', 'りんご', 'さかな', 'くるま', 'うさぎ', 'たまご', 'すいか', 'とけい', 'えんぴつ', 'ひこうき', 'かぶとむし', 'でんしゃ', 'きって', 'ぎゅうにゅう', 'パン', 'バス', 'トマト', 'ケーキ', 'ノート', 'ライオン', 'ピアノ'];
 const SENTS = ['いぬが はしる。', 'ねこが ねて いる。', 'そらが あおい。', 'あさがおが さいた。', 'あめが ふって いる。', 'ゆきが ふる。', 'ぞうの はなは ながい。', 'かえるが けろけろ なく。', 'うさぎが ぴょんと はねた。', 'ありが ぞろぞろ あるく。', 'わたしは ほんを よむ。', 'ぼくは がっこうへ いく。', 'きょうは はれです。', 'おにぎりを たべた。', 'みんなで うたを うたう。', 'ともだちと こうえんで あそぶ。', 'はなに みずを やる。', 'てを きれいに あらう。', 'おかあさんと かいものに いく。', 'おとうさんと おふろに はいる。', 'でんしゃに のった。', 'プールで およいだ。', 'バスに のって でかける。', 'ジュースを のむ。', 'ケーキを たべた。', 'おはよう ございます。', 'いただきます。', 'ありがとう。', 'せんせい、さようなら。', 'あしたも いっしょに あそぼう。'];
 const ITEMS = [...WORDS, ...SENTS];
@@ -214,7 +235,10 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('kanaRen.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('kanaRen.' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const S = { kind: store.get('kind', 'h'), ch: store.get('ch', 'あ'), mode: store.get('mode', 'see'), next: 0, scores: [], inks: [], sound: store.get('sound', true), item: 0, seq: [], si: 0, sScores: [] };
+const S = { kind: store.get('kind', 'h'), ch: store.get('ch', 'あ'), mode: store.get('mode', 'see'), next: 0, scores: [], inks: [], sound: store.get('sound', true), item: 0, seq: [], si: 0, sScores: [], did: [] };
+if (S.kind === 'a') S.ch = store.get('cha', 'A');
+const isDone = i => S.did.some(g => g.includes(i));
+function syncNext() { S.next = 0; while (S.next < strokes.length && isDone(S.next)) S.next++; }
 let rec = store.get('rec', {});
 let srec = store.get('srec', {});
 let strokes = [], T = [], TL = [], tok = 0;
@@ -248,7 +272,7 @@ function labelPos(p) {
   return [Math.min(95.5, Math.max(4.5, x)), Math.min(95.5, Math.max(4.5, y))];
 }
 function numBadge(i, color, pulse) {
-  const [x, y] = labelPos(strokes[i]);
+  const [x, y] = (LAB[S.ch] || {})[i] || labelPos(strokes[i]);
   const g = mk('g', { class: 'num' });
   const c = mk('circle', { cx: x, cy: y, r: 4.3, fill: color });
   if (pulse) c.classList.add('pulse');
@@ -276,6 +300,15 @@ function say(c) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(c); u.lang = 'ja-JP'; u.rate = .8; speechSynthesis.speak(u); } catch (e) {}
 }
 
+function sayAbc() {
+  if (!S.sound) return;
+  try {
+    speechSynthesis.cancel();
+    for (const t of [S.ch, AW[S.ch][1].toLowerCase()]) { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .8; speechSynthesis.speak(u); }
+  } catch (e) {}
+}
+const sayCh = () => S.kind === 'a' ? sayAbc() : say(S.ch);
+
 // ---------- drawing the board ----------
 function setMsg(t, ng) { const m = $('msg'); m.textContent = t; m.classList.toggle('ng', !!ng); }
 function drawGuide() {
@@ -297,7 +330,7 @@ function drawNext() {
   gNum.append(numBadge(S.next, 'var(--red)', true));
 }
 function dots() {
-  $('dots').replaceChildren(...strokes.map((_, i) => { const d = document.createElement('i'); if (i < S.next) d.className = 'on'; return d; }));
+  $('dots').replaceChildren(...strokes.map((_, i) => { const d = document.createElement('i'); if (isDone(i)) d.className = 'on'; return d; }));
 }
 
 function animStroke(i, color, mine, faint) {
@@ -325,7 +358,7 @@ const wait = (ms, mine) => new Promise(r => setTimeout(() => r(mine === tok), ms
 async function playAll() {
   const mine = ++tok; gAnim.replaceChildren(); gNum.replaceChildren();
   setMsg('かきじゅんを みてね');
-  await wait(250, mine);
+  if (!(await wait(250, mine))) return;
   for (let i = 0; i < strokes.length; i++) {
     if (!(await animStroke(i, PAL[i % PAL.length], mine))) return;
     if (!(await wait(260, mine))) return;
@@ -342,15 +375,22 @@ async function hintStroke(i) {
 // ---------- loading a character ----------
 function load(ch, keepMode) {
   tok++;
-  S.ch = ch; if (S.kind !== 's') store.set('ch', ch);
+  S.ch = ch; if (S.kind !== 's') store.set(S.kind === 'a' ? 'cha' : 'ch', ch);
   strokes = D[ch].map(toPts); T = strokes.map(p => resample(p, 32)); TL = strokes.map(plen);
-  S.next = 0; S.scores = []; S.inks = [];
+  S.next = 0; S.scores = []; S.inks = []; S.did = [];
   gInk.replaceChildren(); gAnim.replaceChildren(); $('cele').hidden = true;
-  $('big').textContent = ch; $('cnt').textContent = strokes.length + 'かく';
+  $('big').textContent = ch; $('cnt').textContent = strokes.length + 'かく'; renderWord();
   if (!keepMode) setMode('see', true);
   drawGuide(); drawNext(); dots(); markGrid(); renderStrip();
   if (S.mode === 'see') playAll();
   else setMsg(S.mode === 'trace' ? '1ばんの ところから なぞってね' : 'おてほんを みないで かいてみよう');
+}
+function renderWord() {
+  const w = $('word'), a = S.kind === 'a'; w.hidden = !a;
+  if (!a) return;
+  const [pic, en, ja] = AW[S.ch], k = en.indexOf(S.ch), el = (t, x) => Object.assign(document.createElement(t), { textContent: x });
+  const sp = document.createElement('span'); sp.append(en.slice(0, k), el('em', S.ch), en.slice(k + 1));
+  w.replaceChildren(el('i', pic), sp, el('small', ja));
 }
 function setMode(m, silent) {
   S.mode = m; store.set('mode', m);
@@ -391,16 +431,43 @@ pad.addEventListener('pointercancel', end);
 const NATIVE2=!!(window.CSS&&CSS.supports&&CSS.supports("touch-action","pinch-zoom"));
 function twoFinger(el,onStart){let y=null;const mid=e=>(e.touches[0].clientY+e.touches[1].clientY)/2;el.addEventListener("touchstart",e=>{if(e.touches.length===2){y=mid(e);if(onStart)onStart()}},{passive:true});el.addEventListener("touchmove",e=>{if(NATIVE2||y===null||e.touches.length<2)return;const n=mid(e);window.scrollBy(0,y-n);y=n;e.preventDefault()},{passive:false});const end=e=>{if(e.touches.length<2)y=null};el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
 twoFinger($('board'), () => { if (cur) { cur.el.remove(); cur = null; } });
+/* アルファベットは、残りのどの画でも、どちらの向きでも受け付ける。
+   端がつながる画（E の たてと した、N の 3 画 など）は、つづけて書いてもよい。まるい字は書きはじめも自由。
+   かわりに形も見る: 重心をそろえた形のずれ 6.3 未満、両端のずれ 18 以内（U と V、O と C を分けるため） */
+function fitAbc(R, ul, thr) {
+  const left = strokes.map((_, i) => i).filter(i => !isDone(i)), gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const cen = p => { const x = p.reduce((s, q) => s + q[0], 0) / p.length, y = p.reduce((s, q) => s + q[1], 0) / p.length; return p.map(q => [q[0] - x, q[1] - y]); };
+  const cR = cen(R);
+  let best = null;
+  const test = (ids, p) => {
+    const lr = ul / plen(p); if (lr < .5 || lr > 1.8) return;
+    const t = resample(p, 33), loop = ids.length === 1 && gap(t[0], t[32]) < 3;
+    if (loop && gap(R[0], R[31]) > 16) return;
+    for (let k = 0; k < (loop ? 32 : 1); k += 2) {
+      const q = loop ? R.map((_, i) => t[(i + k) % 32]) : resample(p, 32), d = dist(R, q);
+      if (d < thr && (!best || d < best.d) && dist(cR, cen(q)) < 6.3 && gap(R[0], q[0]) < 18 && gap(R[31], q[31]) < 18) best = { ids, d };
+    }
+  };
+  const walk = (ids, p) => {
+    test(ids, p);
+    for (const j of left) if (!ids.includes(j)) for (const q of [strokes[j], [...strokes[j]].reverse()]) if (gap(p[p.length - 1], q[0]) < 16) walk([...ids, j], [...p, ...q]);
+  };
+  for (const i of left) { walk([i], strokes[i]); walk([i], [...strokes[i]].reverse()); }
+  // R は、まるい所から たてぼうに もどらず、そのまま ななめへ つづけてもよい
+  if (S.ch === 'R' && left.includes(1) && left.includes(2)) { const p = [...strokes[1].slice(0, -1), ...strokes[2]]; test([1, 2], p); test([1, 2], [...p].reverse()); }
+  return best;
+}
 function judge(c) {
   const i = S.next, u = c.pts, ul = plen(u), tl = TL[i];
   if (ul < 1.2 && tl > 5) { c.el.remove(); return; }
-  const thr = S.mode === 'free' ? 19 : 13;
+  const abc = S.kind === 'a', thr = abc ? (S.mode === 'free' ? 14 : 10) : S.mode === 'free' ? 19 : 13;
   const R = resample(u, 32), dF = dist(R, T[i]), dB = dist(R, [...T[i]].reverse());
   const lr = ul / Math.max(tl, .1), short = tl < 10;
   const lenOk = short ? lr > .2 && lr < 4 : lr > .4 && lr < 2.2;
-  if (dF < thr && lenOk) {
-    S.scores.push(dF); S.inks.push(c.el); S.next++;
-    tone([660 + S.next * 40], .16);
+  const hit = abc ? fitAbc(R, ul, thr) : dF < thr && lenOk ? { ids: [i], d: dF } : null;
+  if (hit) {
+    S.scores.push(hit.d); S.inks.push(c.el); S.did.push(hit.ids); syncNext();
+    tone([660 + S.did.length * 40], .16);
     dots(); drawNext();
     if (S.next >= strokes.length) { done(); return; }
     setMsg(['いいね！', 'じょうず！', 'そのちょうし！'][S.next % 3] + ' つぎは ' + (S.next + 1) + 'ばん');
@@ -408,9 +475,10 @@ function judge(c) {
   }
   let m = 'おしい！ もういちど かいてみよう';
   let wrongOrder = false;
-  for (let j = i + 1; j < strokes.length; j++) if (dist(R, T[j]) < thr && dist(R, T[j]) < dF) { wrongOrder = true; break; }
+  if (!abc) for (let j = i + 1; j < strokes.length; j++) if (dist(R, T[j]) < thr && dist(R, T[j]) < dF) { wrongOrder = true; break; }
   if (wrongOrder) m = 'じゅんばんが ちがうよ。' + (i + 1) + 'ばんは ここだよ';
-  else if (dB < thr && dB < dF) m = 'むきが はんたいだよ。ここから かいてね';
+  else if (!abc && dB < thr && dB < dF) m = 'むきが はんたいだよ。ここから かいてね';
+  else if (abc && dF >= thr) ;
   else if (!lenOk && lr < 1) m = 'もうすこし ながく かいてみよう';
   else if (!lenOk) m = 'もうすこし みじかく かいてみよう';
   setMsg(m, true); tone([300, 240], .2);
@@ -449,11 +517,11 @@ function done() {
     const key = ITEMS[S.item], sr = srec[key] || {};
     sr[S.mode === 'free' ? 'f' : 't'] = 1; srec[key] = sr; store.set('srec', srec); S.si = S.seq.length; renderStrip(); markItems();
   }
-  const great = avg < (S.mode === 'free' ? 10 : 6.5);
+  const great = avg < (S.mode === 'free' ? 10 : 6.5) * (S.kind === 'a' ? .75 : 1);
   const hp = $('hmPath'); hp.setAttribute('d', hanamaru(great));
   $('celeTxt').textContent = sen ? (great ? 'はなまる！ ぜんぶ かけたね' : 'さいごまで かけたね！') : great ? (S.mode === 'free' ? 'はなまる！ よくできました' : 'はなまる！ じょうずに なぞれたね') : (S.mode === 'free' ? 'かけたね！ よくがんばりました' : 'なぞれたね！ そのちょうし');
   $('go').textContent = S.mode === 'trace' ? 'みないで かく' : sen ? 'つぎへ' : 'つぎの もじ';
-  if (sen) say(ITEMS[S.item]);
+  if (sen) say(ITEMS[S.item]); else if (S.kind === 'a') sayAbc();
   $('cele').hidden = false;
   const L = hp.getTotalLength(); hp.style.transition = 'none'; hp.style.strokeDasharray = L; hp.style.strokeDashoffset = L;
   hp.getBoundingClientRect();
@@ -465,7 +533,7 @@ $('go').onclick = () => { if (S.mode === 'trace') { setMode('free'); if (S.kind 
 
 // ---------- picker ----------
 function rowsFor(k) { return k === 'k' ? [ROWS.map(toK), VROWS.map(toK)] : [ROWS, VROWS]; }
-function order() { const [a, b] = rowsFor(S.kind); return [...a, ...b].join('').replace(/・/g, ''); }
+function order() { if (S.kind === 'a') return ABC; const [a, b] = rowsFor(S.kind); return [...a, ...b].join('').replace(/・/g, ''); }
 function startItem(i) {
   S.item = i; store.set('item', i);
   S.seq = [...ITEMS[i]].filter(c => c !== ' '); S.si = 0; S.sScores = [];
@@ -507,20 +575,22 @@ function markItems() {
 }
 function buildGrid() {
   const sen = S.kind === 's';
-  document.body.classList.toggle('sen', sen);
+  const abc = S.kind === 'a';
+  document.body.classList.toggle('sen', sen); document.body.classList.toggle('abc', abc);
   $('grid').hidden = sen; $('items').hidden = !sen;
-  $('pkTitle').firstChild.textContent = sen ? 'ぶんしょう' : S.kind === 'k' ? 'カタカナ' : 'ひらがな';
+  $('pkTitle').firstChild.textContent = sen ? 'ぶんしょう' : abc ? 'アルファベット' : S.kind === 'k' ? 'カタカナ' : 'ひらがな';
   $('pkTitle').lastChild.textContent = sen ? 'かきたい ものを えらんでね' : 'もじを えらんでね';
   if (sen) { buildItems(); return; }
-  const [a, b] = rowsFor(S.kind), g = $('grid'); g.replaceChildren();
+  const [a, b] = abc ? [[ABC], []] : rowsFor(S.kind), g = $('grid'); g.replaceChildren();
   const add = rows => rows.forEach(r => [...r].forEach(c => {
     const bt = document.createElement('button');
     bt.className = 'cell' + (c === '・' ? ' gap' : '');
-    if (c !== '・') { bt.textContent = c; bt.dataset.c = c; bt.append(Object.assign(document.createElement('span'), { className: 'mk' })); bt.onclick = () => { load(c); say(c); if (innerWidth < 900) $('board').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }; }
+    if (c !== '・') { bt.textContent = c; bt.dataset.c = c; bt.append(Object.assign(document.createElement('span'), { className: 'mk' })); bt.onclick = () => { load(c); sayCh(); if (innerWidth < 900) $('board').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }; }
     else bt.tabIndex = -1;
     g.append(bt);
   }));
   add(a);
+  if (abc) { markGrid(); return; }
   const s = document.createElement('div'); s.className = 'sep'; s.textContent = S.kind === 'k' ? 'てんてん・まる(ガ ザ ダ バ パ)' : 'てんてん・まる(が ざ だ ば ぱ)'; g.append(s);
   add(b);
   $('pkTitle').firstChild.textContent = S.kind === 'k' ? 'カタカナ' : 'ひらがな';
@@ -539,10 +609,11 @@ function setKind(k) {
   for (const b of $('kinds').children) b.setAttribute('aria-pressed', b.dataset.k === k);
   buildGrid();
   if (k === 's') { startItem(Math.min(store.get('item', 0), ITEMS.length - 1)); return; }
-  if (was === 's') S.ch = store.get('ch', 'あ');
+  if (k === 'a') { if (was !== 'a') load(store.get('cha', 'A')); return; }
+  if (was === 's' || was === 'a') S.ch = store.get('ch', 'あ');
   const isK = S.ch.charCodeAt(0) >= 0x30A0;
   if ((k === 'k') !== isK) load(String.fromCharCode(S.ch.charCodeAt(0) + (k === 'k' ? 0x60 : -0x60)));
-  else if (was === 's') load(S.ch);
+  else if (was === 's' || was === 'a') load(S.ch);
 }
 function step(dir) {
   if (S.kind === 's') { startItem((S.item + dir + ITEMS.length) % ITEMS.length); return; }
@@ -555,18 +626,19 @@ $('prev').onclick = () => step(-1);
 $('next').onclick = () => step(1);
 $('clr').onclick = () => load(S.ch, true);
 $('undo').onclick = () => {
-  if (!S.next) return;
-  S.next--; S.scores.pop(); const el = S.inks.pop(); if (el) el.remove();
+  if (!S.did.length) return;
+  S.did.pop(); syncNext(); S.scores.pop(); const el = S.inks.pop(); if (el) el.remove();
   $('cele').hidden = true; dots(); drawNext(); setMsg(S.next + 1 + 'ばんから もういちど');
 };
 $('hint').onclick = () => { if (S.mode === 'see' || S.next >= strokes.length) { $('cele').hidden = true; if (S.next >= strokes.length) reset(); else playAll(); } else hintStroke(S.next); };
-$('say').onclick = () => say(S.kind === 's' ? ITEMS[S.item] : S.ch);
+$('say').onclick = () => S.kind === 's' ? say(ITEMS[S.item]) : sayCh();
+$('word').onclick = sayAbc;
 const sb = $('snd');
 sb.setAttribute('aria-pressed', S.sound);
 sb.onclick = () => { S.sound = !S.sound; store.set('sound', S.sound); sb.setAttribute('aria-pressed', S.sound); };
 document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
-if (!D[S.ch] || SMALLS.includes(S.ch) || S.ch === 'ー') S.ch = 'あ';
+if (!D[S.ch] || SMALLS.includes(S.ch) || S.ch === 'ー') S.ch = S.kind === 'a' ? 'A' : 'あ';
 for (const b of $('kinds').children) b.setAttribute('aria-pressed', b.dataset.k === S.kind);
 for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === S.mode);
 buildGrid();

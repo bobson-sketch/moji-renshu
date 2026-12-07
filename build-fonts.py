@@ -4,7 +4,9 @@ Klee One 600（もじ一覧・おてほん）と Zen Maru Gothic 500/700/900（�
 import re, urllib.parse, urllib.request
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 s = open("index.html", encoding="utf-8").read()
-chars = "".join(sorted(set(c for c in s if ord(c) > 126) | set(chr(i) for i in range(32, 127))))
+# 絵文字は端末のフォントで出すので除く
+emoji = lambda c: ord(c) >= 0x1F000 or c in "⭐☔⌚⛵"
+chars = "".join(sorted(set(c for c in s if ord(c) > 126 and not emoji(c)) | set(chr(i) for i in range(32, 127))))
 out = []
 for fam, ws in [("Klee One", "600"), ("Zen Maru Gothic", "500;700;900")]:
     url = "https://fonts.googleapis.com/css2?family=" + urllib.parse.quote(fam) + f":wght@{ws}&display=swap&text=" + urllib.parse.quote(chars)
