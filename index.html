@@ -502,6 +502,8 @@ function done() {
   let avg = S.scores.reduce((a, b) => a + b, 0) / S.scores.length;
   const r = rec[S.ch] || {};
   r[S.mode === 'free' ? 'f' : 't'] = 1; rec[S.ch] = r; store.set('rec', rec); markGrid();
+  // まなびのスタンプ帳が読む、その日に書いた字の数
+  const dt = new Date(), dk = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`, dy = store.get('days', {}); dy[dk] = (dy[dk] || 0) + 1; store.set('days', dy);
   gNum.replaceChildren(); setMsg('');
   const sen = S.kind === 's';
   if (sen) {
